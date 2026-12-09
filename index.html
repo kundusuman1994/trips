@@ -107,16 +107,34 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .calhead h2{font-size:1.15rem;font-weight:800;font-stretch:112%}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wd{font-size:.7rem;color:var(--muted);text-align:center;padding-bottom:2px}
-.cd{aspect-ratio:1/1.08;border:0;background:var(--card);border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:6px 0 0;gap:5px;font-size:.9rem;min-width:0}
+.cd{min-height:62px;border:0;background:var(--card);border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:5px 2px 4px;gap:2px;font-size:.9rem;min-width:0;line-height:1.1}
+.cd.vac{background:#F7EEDD}
+.cd.off{background:#E1D7DF}
 .cd.out{background:transparent;color:#AEB9C2}
+.cd.out .hn{opacity:.5}
 .cd.td{box-shadow:inset 0 0 0 2px var(--signal)}
-.cd.sel{background:var(--maroon);color:#fff}
-.bars{display:flex;flex-direction:column;gap:2px;width:68%}
-.bars i{height:4px;border-radius:2px;background:var(--rail)}
-.bars i.flight{background:var(--air)}
-.cd.sel .bars i{background:var(--signal)}
+.cd.sel{box-shadow:inset 0 0 0 2px var(--maroon)}
+.cd.sel>span:first-child{background:var(--maroon);color:#fff;border-radius:6px;padding:0 4px}
+.hn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%;font-size:.56rem;font-weight:700;color:var(--ink2);text-align:center;overflow:hidden;overflow-wrap:anywhere;padding:0 1px;line-height:1.05}
+.ics{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;margin-top:auto}
+.ics svg{width:13px;height:13px;stroke-width:2.2}
+.w-me{color:var(--maroon)}.w-her{color:#2563C9}.w-both{color:#111}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.72rem;color:var(--ink2);margin:10px 2px 0}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend svg{width:13px;height:13px;stroke-width:2.2}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
 .dayhead{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
 .dayhead h3{font-size:.95rem;font-weight:700}
+.dayhol{font-size:.82rem;color:var(--ink2);margin:-4px 2px 10px}
+/* QR scanner */
+.qrrow{display:flex;gap:10px;margin:0 0 12px}.qrrow .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.qrrow svg{width:18px;height:18px}
+.scan{position:fixed;inset:0;background:#000;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scan video{width:100%;height:100%;object-fit:cover}
+.scan .frame{position:absolute;width:min(70vw,320px);aspect-ratio:1;border:3px solid var(--signal);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+.scan p{position:absolute;top:calc(var(--safeT) + 24px);left:16px;right:16px;text-align:center;color:#fff;font-weight:600}
+.scan .btn{position:absolute;bottom:calc(var(--safeB) + 30px);background:#fff}
+.f.need input{border-color:var(--signal);background:#FFF8E8}
 
 /* map */
 .mapbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 16px 8px;max-width:640px;width:100%;margin:0 auto}
@@ -186,8 +204,10 @@ select.pill{border:1px solid var(--line);background:var(--card);border-radius:10
 </header>
 
 <main id="main">
-  <section class="view" id="v-trips"></section>
+  <section class="view" id="v-her"></section>
+  <section class="view" id="v-me"></section>
   <section class="view" id="v-cal"></section>
+  <section class="view" id="v-all"></section>
   <section class="view" id="v-map">
     <div class="mapbar">
       <select class="pill" id="mYear" aria-label="Year"></select>
@@ -205,9 +225,11 @@ select.pill{border:1px solid var(--line);background:var(--card);border-radius:10
 </button>
 
 <nav class="tabs" id="tabs">
-  <button data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Trips</button>
+  <button data-tab="her"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="tHer">Gopa</span></button>
+  <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="tMe">Suman</span></button>
   <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
   <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+  <button data-tab="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>All trips</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -217,7 +239,11 @@ select.pill{border:1px solid var(--line);background:var(--card);border-radius:10
   <div class="grab"></div>
   <h2 id="fTitle">Add trip</h2>
   <div class="seg full" id="fMode"><button data-v="train">Train</button><button data-v="flight">Flight</button></div>
-  <div class="seg full" id="fWho"><button data-v="both">Both of us</button><button data-v="me">Only me</button><button data-v="her">Only her</button></div>
+  <div class="seg full" id="fWho"><button data-v="both">Both of us</button><button data-v="me">Only Suman</button><button data-v="her">Only Gopa</button></div>
+  <div class="qrrow">
+    <button class="btn" id="fScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/></svg>Scan QR</button>
+    <label class="btn" id="fQrImgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>QR image<input type="file" id="fQrImg" accept="image/*" hidden></label>
+  </div>
   <details class="paste" id="fPasteBox"><summary>Paste booking message</summary>
     <textarea id="fPaste" placeholder="Paste the IRCTC or airline SMS or email here"></textarea>
     <button class="btn" id="fFill">Fill from message</button>
@@ -229,8 +255,8 @@ select.pill{border:1px solid var(--line);background:var(--card);border-radius:10
     <label class="f"><span>Time</span><input type="time" id="fDepT"></label>
   </div>
   <div class="two">
-    <label class="f"><span>Arrival date</span><input type="date" id="fArr"></label>
-    <label class="f"><span>Time</span><input type="time" id="fArrT"></label>
+    <label class="f" id="lArr"><span>Arrival date</span><input type="date" id="fArr"></label>
+    <label class="f" id="lArrT"><span>Arrival time</span><input type="time" id="fArrT"></label>
   </div>
   <div class="two">
     <label class="f"><span id="lNum">Train number</span><input id="fNum" autocomplete="off"></label>
@@ -244,7 +270,7 @@ select.pill{border:1px solid var(--line);background:var(--card);border-radius:10
     <label class="f"><span id="lSeat">Coach and berth</span><input id="fSeat" autocomplete="off"></label>
     <label class="f"><span>Status</span><select id="fSt"><option value="ok">Confirmed</option><option value="rac">RAC</option><option value="wl">Waitlisted</option><option value="cx">Cancelled</option></select></label>
   </div>
-  <label class="f"><span>Fare (₹, only you see this)</span><input id="fFare" inputmode="decimal" autocomplete="off"></label>
+  <label class="f"><span>Fare (₹)</span><input id="fFare" inputmode="decimal" autocomplete="off"></label>
   <label class="f"><span>Notes</span><textarea id="fNotes"></textarea></label>
   <div class="actions">
     <button class="btn primary" id="fSave">Save trip</button>
@@ -266,14 +292,19 @@ select.pill{border:1px solid var(--line);background:var(--card);border-radius:10
   <div class="actions"><button class="btn primary" id="sConnect">Connect</button><button class="btn" id="sSync">Sync now</button></div>
   <p class="state" id="sState"></p>
   <div id="sShare">
-    <h3>Her link</h3>
-    <p class="hint">View only. Shows trips marked Both of us or Only her, without fares.</p>
-    <label class="f"><input id="sLink" readonly></label>
-    <div class="actions"><button class="btn" id="sCopy">Copy link</button><button class="btn" id="sShareBtn">Share</button><button class="btn quiet" id="sOpen">Open her view</button></div>
+    <h3>Gopa's phone</h3>
+    <p class="hint">Both of you use this same page. On Gopa's phone, open this page and connect with the same GitHub token. You will both see and edit all trips.</p>
   </div>
   <h3>Backup</h3>
   <div class="actions"><button class="btn" id="sExport">Download backup</button><label class="btn" style="display:inline-grid;place-items:center">Restore backup<input type="file" id="sImport" accept="application/json,.json" hidden></label></div>
   <div class="actions" style="margin-top:18px"><button class="btn danger" id="sDisconnect">Disconnect this device</button><button class="btn quiet" id="sClose" style="margin-left:auto">Done</button></div>
+</div>
+
+<div class="scan" id="scan" hidden>
+  <video id="scanVid" playsinline muted></video>
+  <div class="frame"></div>
+  <p>Point the camera at the QR code on the ticket</p>
+  <button class="btn" id="scanClose">Cancel</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -283,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
 'use strict';
 
 /* ---------- config ---------- */
-const HER = 'Gopa';
+const HER = 'Gopa', ME = 'Suman';
 const DESC_DATA = 'our-trips-data', DESC_VIEW = 'our-trips-view';
 const API = 'https://api.github.com';
 
@@ -405,7 +436,7 @@ const IC = {
   flight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5 3 11l1.5-1.5 7.5 1 4.5-4.5a2 2 0 0 1 3 3L15 13.5l1 7.5-1.5 1.5-2.5-7.5-3 3v2.5L7.5 22 6 18l-4-1.5L3.5 15H6z"/></svg>'
 };
 const ST = {rac: 'RAC', wl: 'Waitlisted', cx: 'Cancelled'};
-const whoTag = t => !OWNER || t.who === 'both' || !t.who ? '' : '<span class="tag">' + (t.who === 'me' ? 'Only me' : 'Only ' + esc(HER)) + '</span>';
+const whoTag = t => t.who === 'both' || !t.who ? '' : '<span class="tag">' + (t.who === 'me' ? 'Only ' + ME : 'Only ' + HER) + '</span>';
 const stTag = t => ST[t.st] ? '<span class="tag' + (t.st === 'cx' ? '' : ' warn') + '">' + ST[t.st] + '</span>' : '';
 
 function metaItems(t) {
@@ -419,8 +450,13 @@ function metaItems(t) {
   return m;
 }
 
-/* ---------- trips view ---------- */
-let showPast = false;
+/* ---------- trips views ---------- */
+const LISTS = {
+  her: {name: HER + "'s trips", has: t => t.who !== 'me'},
+  me: {name: ME + "'s trips", has: t => t.who !== 'her'},
+  all: {name: 'All trips', has: () => true}
+};
+const showPast = {her: false, me: false, all: false};
 function heroHTML(t) {
   const m = metaItems(t).filter(x => x[0] !== 'Train' && x[0] !== 'Flight');
   const d = depDate(t);
@@ -465,32 +501,48 @@ function footText() {
   }
   return viewUpdated ? 'Updated ' + ago(viewUpdated) : '';
 }
-function renderTrips() {
+function renderList(v) {
   const now = new Date();
-  const all = live().sort(byDep);
+  const all = live().filter(LISTS[v].has).sort(byDep);
   const up = all.filter(t => endDate(t) >= now);
   const past = all.filter(t => endDate(t) < now).reverse();
   const next = up.find(t => t.st !== 'cx');
-  let h = '';
-  if (OWNER && !ls.get('token', '')) h += '<p class="hintbar">Trips are saved on this device only. Connect GitHub in Settings to sync your devices and share with ' + esc(HER) + '.</p>';
+  let h = '<h2 class="sec" style="margin:2px 2px 10px">' + esc(LISTS[v].name) + '</h2>';
+  if (OWNER && !ls.get('token', '')) h += '<p class="hintbar">Trips are saved on this device only. Connect GitHub in Settings to sync between ' + ME + "'s and " + HER + "'s phones.</p>";
   if (next) h += heroHTML(next);
   const rest = up.filter(t => t !== next);
   if (!up.length) h += '<p class="empty"><img class="hello" alt="" src="' + $('#photo').src + '">' + (OWNER ? 'No trips ahead. Tap + to add one.' : 'No trips planned yet.') + '</p>';
   else if (rest.length) h += '<h2 class="sec">Coming up</h2>' + grouped(rest);
-  if (past.length) h += '<button class="linkbtn" id="pastBtn">' + (showPast ? 'Hide' : 'Show') + ' past trips (' + past.length + ')</button>' + (showPast ? grouped(past) : '');
-  h += '<p class="tiny" id="foot">' + footText() + '</p>';
-  $('#v-trips').innerHTML = h;
+  if (past.length) h += '<button class="linkbtn" data-past="1">' + (showPast[v] ? 'Hide' : 'Show') + ' past trips (' + past.length + ')</button>' + (showPast[v] ? grouped(past) : '');
+  h += '<p class="tiny foot">' + footText() + '</p>';
+  $('#v-' + v).innerHTML = h;
 }
+function renderTrips() { for (const v in LISTS) renderList(v); }
 function tripClick(el) {
   const t = byId(el.dataset.id); if (!t) return;
   if (OWNER) openForm(t); else if (el.classList.contains('row')) el.classList.toggle('open');
 }
-$('#v-trips').addEventListener('click', e => {
-  if (e.target.closest('#pastBtn')) { showPast = !showPast; renderTrips(); return; }
+for (const v in LISTS) $('#v-' + v).addEventListener('click', e => {
+  if (e.target.closest('[data-past]')) { showPast[v] = !showPast[v]; renderList(v); return; }
   const el = e.target.closest('[data-id]'); if (el) tripClick(el);
 });
 
 /* ---------- calendar ---------- */
+// IIT Palakkad holidays 2027 (office memorandum of 30 Jul 2026) and the two chosen Restricted Holidays.
+// [short label for the day box, full name]
+const HOLIDAYS = {
+  '2027-01-15': ['Pongal'], '2027-01-26': ['Republic Day'], '2027-03-10': ['Eid', 'Id-ul-Fitr'], '2027-03-23': ['Holi'],
+  '2027-03-26': ['Good Friday'], '2027-04-19': ['Mahavir', 'Mahavir Jayanti'], '2027-05-17': ['Bakrid'], '2027-05-20': ['Buddha', 'Buddha Purnima'],
+  '2027-06-16': ['Muharram'], '2027-08-15': ['Indep. Day', 'Independence Day and Id-e-Milad'], '2027-10-02': ['Gandhi', 'Gandhi Jayanti'],
+  '2027-10-06': ['RH Saptami', 'Restricted Holiday: Durga Puja Saptami'], '2027-10-07': ['RH Ashtami', 'Restricted Holiday: Durga Puja Ashtami'],
+  '2027-10-08': ['Navami', 'Dussehra (Mahanavami)'], '2027-10-09': ['Dashami', 'Dussehra (Vijaya Dashami)'], '2027-10-29': ['Diwali'],
+  '2027-11-14': ['Guru Nanak', "Guru Nanak's Birthday"], '2027-12-25': ['Christmas']
+};
+// faculty vacation periods
+const VACATIONS = [['2026-12-09', '2027-01-01'], ['2027-05-19', '2027-07-16'], ['2027-12-09', '2028-01-01']];
+const isVac = k => VACATIONS.some(([a, b]) => k >= a && k <= b);
+const WHO_CLS = t => 'w-' + (t.who === 'me' ? 'me' : t.who === 'her' ? 'her' : 'both');
+const WHO_TXT = t => t.who === 'me' ? 'Only ' + ME : t.who === 'her' ? 'Only ' + HER : 'Both';
 let calMonth = sod(new Date()); calMonth.setDate(1);
 let calSel = ymd(new Date());
 function tripDays(t) {
@@ -513,12 +565,20 @@ function renderCal() {
   for (let i = 0; i < cells; i++) {
     const d = new Date(start); d.setDate(start.getDate() + i);
     const k = ymd(d), ts = (map[k] || []).filter(t => t.st !== 'cx');
-    const cls = 'cd' + (d.getMonth() !== m ? ' out' : '') + (k === today ? ' td' : '') + (k === calSel ? ' sel' : '');
-    h += '<button class="' + cls + '" data-d="' + k + '"><span>' + d.getDate() + '</span><span class="bars">' + ts.slice(0, 3).map(t => '<i class="' + t.mode + '"></i>').join('') + '</span></button>';
+    const hol = HOLIDAYS[k], wk = d.getDay() === 0 || d.getDay() === 6, vac = isVac(k);
+    const cls = 'cd' + (hol || wk ? ' off' : vac ? ' vac' : '') + (d.getMonth() !== m ? ' out' : '') + (k === today ? ' td' : '') + (k === calSel ? ' sel' : '');
+    const lab = [hol ? hol[1] || hol[0] : '', vac ? 'Faculty vacation' : ''].filter(Boolean).join(', ');
+    h += '<button class="' + cls + '" data-d="' + k + '"' + (lab ? ' title="' + esc(lab) + '"' : '') + '><span>' + d.getDate() + '</span>' +
+      (hol ? '<span class="hn">' + esc(hol[0]) + '</span>' : '') +
+      '<span class="ics">' + ts.slice(0, 4).map(t => '<span class="' + WHO_CLS(t) + '" title="' + esc(WHO_TXT(t)) + '">' + IC[t.mode] + '</span>').join('') + '</span></button>';
   }
   h += '</div>';
+  h += '<div class="legend"><span class="w-me">' + IC.train + IC.flight + 'Only ' + ME + '</span><span class="w-her">' + IC.train + IC.flight + 'Only ' + HER + '</span><span class="w-both">' + IC.train + IC.flight + 'Both</span>' +
+    '<span><i style="background:#E1D7DF"></i>Weekend or holiday</span><span><i style="background:#F7EEDD"></i>Faculty vacation</span></div>';
   const sel = (map[calSel] || []).sort(byDep);
   h += '<div class="dayhead"><h3>' + fmtDay(pd(calSel)) + '</h3>' + (OWNER ? '<button class="btn quiet" id="calAdd">Add trip</button>' : '') + '</div>';
+  const sh = HOLIDAYS[calSel], sv = isVac(calSel);
+  if (sh || sv) h += '<p class="dayhol">' + [sh ? esc(sh[1] || sh[0]) + (/^Restricted/.test(sh[1] || '') ? '' : ' (holiday)') : '', sv ? 'Faculty vacation' : ''].filter(Boolean).join(' · ') + '</p>';
   h += sel.length ? '<ul class="list">' + sel.map(rowHTML).join('') + '</ul>' : '<p class="empty" style="padding:18px">Nothing on this day.</p>';
   $('#v-cal').innerHTML = h;
 }
@@ -600,10 +660,11 @@ $('#mMode').addEventListener('click', e => {
 });
 
 /* ---------- tabs ---------- */
-let tab = ls.get('tab', 'trips');
+const TABS = ['her', 'me', 'cal', 'map', 'all'];
+let tab = ls.get('tab', 'all');
 function show(name) {
   tab = name;
-  for (const v of ['trips', 'cal', 'map']) $('#v-' + v).classList.toggle('on', v === name);
+  for (const v of TABS) $('#v-' + v).classList.toggle('on', v === name);
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $('#fab').hidden = !OWNER || name === 'map';
   $('#main').scrollTop = 0;
@@ -612,12 +673,13 @@ function show(name) {
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
 function renderAll() { renderTrips(); renderCal(); if (tab === 'map') renderMap(); else mapDirty = true; }
-setInterval(() => { const f = $('#foot'); if (f) f.textContent = footText(); }, 30000);
+const setFoot = () => $$('.foot').forEach(f => { f.textContent = footText(); });
+setInterval(setFoot, 30000);
 
 /* ---------- sheets ---------- */
 let openSheetEl = null;
 function openSheet(id) { openSheetEl = $(id); openSheetEl.classList.add('on'); $('#scrim').classList.add('on'); openSheetEl.scrollTop = 0; }
-function closeSheet() { if (openSheetEl) openSheetEl.classList.remove('on'); $('#scrim').classList.remove('on'); openSheetEl = null; }
+function closeSheet() { if (scanOn) stopScan(); if (openSheetEl) openSheetEl.classList.remove('on'); $('#scrim').classList.remove('on'); openSheetEl = null; }
 $('#scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && openSheetEl) closeSheet(); });
 
@@ -722,7 +784,8 @@ function openForm(t, preset) {
   for (const k of F) $(fid(k)).value = x[k] || (k === 'st' ? 'ok' : '');
   $('#fTitle').textContent = t ? 'Edit trip' : 'Add trip';
   $('#fEditActions').hidden = !t;
-  $('#fPaste').value = ''; $('#fPasteBox').open = !t;
+  $('#fPaste').value = ''; $('#fPasteBox').open = false;
+  $('#lArr').classList.remove('need'); $('#lArrT').classList.remove('need');
   openSheet('#sheetTrip');
 }
 /* ---------- read a pasted booking message ---------- */
@@ -795,12 +858,9 @@ function parseFlight(x) {
   const f = fareOf(x); if (f) r.fare = f;
   return r;
 }
-$('#fFill').addEventListener('click', () => {
-  const x = $('#fPaste').value.trim();
-  if (!x) { toast('Paste a booking message first.'); return; }
-  const trainish = /\bTRN\b|Train|IRCTC|\b\d{10}\b/i.test(x);
-  const r = trainish ? parseTrain(x) : RX_FLT.test(x) ? parseFlight(x) : (fMode === 'flight' ? parseFlight(x) : parseTrain(x));
+function applyParsed(r, src) {
   setMode(r.mode);
+  if (r.who) { fWho = r.who; setSeg('#fWho', fWho); }
   let n = 0; const missing = [];
   for (const k of ['dep', 'depT', 'arr', 'arrT', 'num', 'name', 'pnr', 'cls', 'seat', 'st', 'fare']) if (r[k]) { $(fid(k)).value = r[k]; n++; }
   const t = r.mode === 'flight' ? 'a' : 's';
@@ -809,10 +869,128 @@ $('#fFill').addEventListener('click', () => {
     const p = placeByCode(r[k], t);
     if (p) { inp.setPlace(p); n++; } else { inp.setPlace(null); inp.value = r[k]; missing.push(r[k]); }
   }
-  if (!n && !missing.length) { toast('Could not read that message. Fill the fields by hand.'); return; }
+  if (!n && !missing.length) { toast('Could not read that ' + src + '. Fill the fields by hand.'); return false; }
   $('#fPasteBox').open = false;
-  toast(missing.length ? missing.join(' and ') + ' is not in the list. Pick it or search the map.' : 'Filled ' + n + ' details. Check them, then save.');
+  const needArr = !$('#fArr').value && !$('#fArrT').value;
+  $('#lArr').classList.toggle('need', needArr); $('#lArrT').classList.toggle('need', needArr);
+  toast(missing.length ? missing.join(' and ') + ' is not in the list. Pick it or search the map.'
+    : 'Filled ' + n + ' details.' + (needArr ? ' Add the arrival date and time, then save.' : ' Check them, then save.'));
+  return true;
+}
+$('#fFill').addEventListener('click', () => {
+  const x = $('#fPaste').value.trim();
+  if (!x) { toast('Paste a booking message first.'); return; }
+  if (isTicketQR(x)) { applyParsed(parseQR(x), 'message'); return; }
+  const trainish = /\bTRN\b|Train|IRCTC|\b\d{10}\b/i.test(x);
+  const r = trainish ? parseTrain(x) : RX_FLT.test(x) ? parseFlight(x) : (fMode === 'flight' ? parseFlight(x) : parseTrain(x));
+  applyParsed(r, 'message');
 });
+for (const id of ['#fArr', '#fArrT']) $(id).addEventListener('input', () => { $('#lArr').classList.remove('need'); $('#lArrT').classList.remove('need'); });
+
+/* ---------- ticket QR code ---------- */
+// IRCTC e-ticket QR text: "PNR No.:4147350196,\nPassenger Name:...,\nTrain No.:16528, ..."
+const isTicketQR = x => /PNR\s*No\.?\s*:/i.test(x) && /Train\s*No\.?\s*:|Boarding\s*Station\s*:/i.test(x);
+function parseQR(x) {
+  const r = {mode: 'train'}, names = [], seats = [], sts = [];
+  for (const line of x.split(/\n/)) {
+    const m = line.match(/^\s*([^:]+?)\s*:\s*(.*?)\s*,?\s*$/); if (!m) continue;
+    const k = m[1].toLowerCase().replace(/[^a-z]/g, ''), v = m[2].trim();
+    if (k === 'pnrno') r.pnr = v.replace(/\D/g, '');
+    else if (k === 'passengername') names.push(v.toLowerCase());
+    else if (k === 'status') sts.push(v.toUpperCase());
+    else if (k === 'trainno') r.num = v.replace(/\D/g, '');
+    else if (k === 'trainname') r.name = titleCase(v);
+    else if (k === 'scheduleddeparture') { r.dep = findDate(v); const t = v.match(/(\d{1,2}):(\d{2})/); if (t) r.depT = pad2(t[1]) + ':' + t[2]; }
+    else if (k === 'dateofjourney') r.doj = findDate(v);
+    else if (k === 'boardingstation') r.board = (v.match(/-\s*([A-Z]{2,5})\s*$/) || [])[1];
+    else if (k === 'from') r.from = (v.match(/-\s*([A-Z]{2,5})\s*$/) || [])[1];
+    else if (k === 'to') r.to = (v.match(/-\s*([A-Z]{2,5})\s*$/) || [])[1];
+    else if (k === 'class') { const c = v.match(/\(([A-Z0-9]{2})\)/); r.cls = c ? c[1] : v; }
+    else if (k === 'ticketfare') { const f = v.match(/([\d,]+(?:\.\d+)?)/); if (f) r.fare = String(+f[1].replace(/,/g, '')); }
+  }
+  if (!r.dep) r.dep = r.doj; delete r.doj;
+  if (r.board) r.from = r.board; delete r.board;
+  for (const st of sts) {
+    const m = st.match(/^CNF\s*\/?\s*([A-Z]{1,2}\d{1,2})\s*\/\s*(\d{1,3})/);
+    if (m) { const v = m[1] + ' ' + m[2]; if (!seats.includes(v)) seats.push(v); }
+  }
+  if (seats.length) r.seat = seats.join(', ');
+  if (sts.some(v => /WL/.test(v))) r.st = 'wl'; else if (sts.some(v => /RAC/.test(v))) r.st = 'rac';
+  const me = names.some(n => n.includes(ME.toLowerCase())), her = names.some(n => n.includes(HER.toLowerCase()));
+  if (me && her) r.who = 'both'; else if (me) r.who = 'me'; else if (her) r.who = 'her';
+  return r;
+}
+function useQR(text) {
+  if (!text) return;
+  if (isTicketQR(text)) { applyParsed(parseQR(text), 'QR code'); return; }
+  $('#fPaste').value = text; $('#fPasteBox').open = true;
+  toast('This QR is not an IRCTC ticket. Its text is in the paste box.');
+}
+let jsQRp = null;
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  if (jsQRp) return jsQRp;
+  const load = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => window.jsQR ? ok(window.jsQR) : no(); sc.onerror = no; document.head.appendChild(sc); });
+  jsQRp = load('jsQR.min.js').catch(() => load('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js')).catch(e => { jsQRp = null; throw e; });
+  return jsQRp;
+}
+let nativeQR;
+async function qrDetector() {
+  if (nativeQR !== undefined) return nativeQR;
+  nativeQR = null;
+  try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) nativeQR = new BarcodeDetector({formats: ['qr_code']}); } catch (e) {}
+  return nativeQR;
+}
+const qrCanvas = document.createElement('canvas'), qrCtx = qrCanvas.getContext('2d', {willReadFrequently: true});
+async function decodeFrom(src, w, h) {
+  const nd = await qrDetector();
+  if (nd) { try { const r = await nd.detect(src); if (r.length) return r[0].rawValue; } catch (e) {} }
+  const jsQR = await loadJsQR();
+  // small screenshots read better when scaled up with sharp pixels
+  const big = Math.max(w, h), sc = big < 800 ? Math.min(4, Math.floor(800 / big)) || 1 : Math.min(1, 1600 / big);
+  qrCanvas.width = Math.round(w * sc); qrCanvas.height = Math.round(h * sc);
+  qrCtx.imageSmoothingEnabled = sc <= 1;
+  qrCtx.drawImage(src, 0, 0, qrCanvas.width, qrCanvas.height);
+  const img = qrCtx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+  const r = jsQR(img.data, img.width, img.height, {inversionAttempts: 'attemptBoth'});
+  return r ? r.data : null;
+}
+$('#fQrImg').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  toast('Reading the QR code…');
+  try {
+    const bmp = await createImageBitmap(f);
+    const text = await decodeFrom(bmp, bmp.width, bmp.height);
+    if (text) useQR(text); else toast('No QR code found in that image. Try a sharper or closer picture.');
+  } catch (err) { toast('Could not read that image.'); }
+});
+let scanStream = null, scanOn = false;
+function stopScan() {
+  scanOn = false;
+  if (scanStream) scanStream.getTracks().forEach(t => t.stop());
+  scanStream = null; $('#scanVid').srcObject = null; $('#scan').hidden = true;
+}
+$('#scanClose').addEventListener('click', stopScan);
+$('#fScan').addEventListener('click', async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('The camera is not available here. Use QR from image.'); return; }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false});
+  } catch (e) { toast(e.name === 'NotAllowedError' ? 'Camera permission was refused. Allow it in the browser settings.' : 'Could not start the camera.'); return; }
+  const v = $('#scanVid'); v.srcObject = scanStream; $('#scan').hidden = false; scanOn = true;
+  try { await v.play(); } catch (e) {}
+  loadJsQR().catch(() => {});
+  const tick = async () => {
+    if (!scanOn) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      let text = null;
+      try { text = await decodeFrom(v, v.videoWidth, v.videoHeight); } catch (e) {}
+      if (text && scanOn) { stopScan(); useQR(text); return; }
+    }
+    setTimeout(tick, 250);
+  };
+  tick();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && scanOn) stopScan(); });
 
 $('#fab').addEventListener('click', () => openForm(null, tab === 'cal' ? {dep: calSel} : null));
 $('#fCancel').addEventListener('click', closeSheet);
@@ -897,7 +1075,7 @@ async function sync() {
     if (e.status === 401) toast('GitHub rejected the token. Paste a new one in Settings.');
   } finally {
     syncing = false;
-    const f = $('#foot'); if (f) f.textContent = footText();
+    setFoot();
     if (again) { again = false; sync(); }
   }
 }
@@ -923,25 +1101,17 @@ async function connect(tok) {
 }
 
 /* ---------- settings ---------- */
-const herLink = () => { const v = ls.get('viewGist', ''); return v ? location.origin + location.pathname + '?view=' + v : ''; };
 function fillSettings() {
   const tok = ls.get('token', '');
   $('#sTok').value = ''; $('#sTok').placeholder = tok ? 'Token saved on this device' : 'ghp_… or github_pat_…';
   $('#sState').textContent = tok ? 'Connected. ' + footText() + '.' : 'Not connected.';
-  $('#sShare').hidden = !herLink();
-  $('#sLink').value = herLink();
+  $('#sShare').hidden = !tok;
   $('#sSync').hidden = !tok; $('#sDisconnect').hidden = !tok;
 }
 $('#btnSettings').addEventListener('click', () => { fillSettings(); openSheet('#sheetSet'); });
 $('#sClose').addEventListener('click', closeSheet);
 $('#sConnect').addEventListener('click', () => { const t = $('#sTok').value.trim(); if (!t) { toast('Paste a token first.'); return; } connect(t); });
 $('#sSync').addEventListener('click', async () => { await sync(); fillSettings(); });
-$('#sCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(herLink()); toast('Link copied'); } catch (e) { $('#sLink').select(); toast('Select the link and copy it'); } });
-$('#sShareBtn').addEventListener('click', async () => {
-  if (navigator.share) { try { await navigator.share({title: 'Our trips', url: herLink()}); } catch (e) {} }
-  else { try { await navigator.clipboard.writeText(herLink()); toast('Link copied'); } catch (e) {} }
-});
-$('#sOpen').addEventListener('click', () => window.open(herLink(), '_blank'));
 $('#sExport').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(merge({}, db), null, 1)], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'our-trips-' + ymd(new Date()) + '.json'; a.click();
@@ -970,7 +1140,7 @@ async function loadView() {
     setDot('ok'); renderAll();
   } catch (e) {
     setDot('err');
-    if (!db.trips.length) $('#v-trips').innerHTML = '<p class="empty">Trips could not load. Check your connection and reopen the app.</p>';
+    if (!db.trips.length) $('#v-all').innerHTML = '<p class="empty">Trips could not load. Check your connection and reopen the app.</p>';
   }
 }
 
@@ -989,7 +1159,7 @@ function setupApp() {
 /* ---------- boot ---------- */
 setupApp();
 if (!OWNER) { $('#btnSettings').hidden = true; }
-show(['trips', 'cal', 'map'].includes(tab) ? tab : 'trips');
+show(TABS.includes(tab) ? tab : 'all');
 renderAll();
 if (OWNER) {
   if (ls.get('token', '')) { setDot('ok'); sync(); }
